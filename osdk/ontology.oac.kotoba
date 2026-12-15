@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-869
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.nemttransportcoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-869")
+  (:iri-base "https://itonami.cloud/ns/nemt-transport-coordination#")
+
+  (class :nemt-transport-coordination/TransportProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:nemt-transport-coordination/DomainGovernedArtifact])
+    (:primary-key :nemt-transport-coordination/proposalId)
+    (:required [:nemt-transport-coordination/proposalId :nemt-transport-coordination/originAddress :nemt-transport-coordination/destinationAddress :nemt-transport-coordination/requestedPickupTime :nemt-transport-coordination/estimatedDurationMinutes :nemt-transport-coordination/tripType :nemt-transport-coordination/submittedAt :nemt-transport-coordination/orderId])
+    (:invariant "The advisor must never directly commit a decision; all proposals flow through the governor gate.")
+    (:meaning "Advisory actor that evaluates transport proposals and generates recommendations before governor review."))
+
+  (class :nemt-transport-coordination/VehicleUnit
+    (:extends [:kotoba/Resource])
+    (:implements [:nemt-transport-coordination/DomainGovernedArtifact])
+    (:primary-key :nemt-transport-coordination/vehicleId)
+    (:required [:nemt-transport-coordination/vehicleId :nemt-transport-coordination/vehicleType :nemt-transport-coordination/currentStatus :nemt-transport-coordination/capacityPassengers :nemt-transport-coordination/lastInspectionDate :nemt-transport-coordination/operational :nemt-transport-coordination/proposalId])
+    (:invariant "No proposal may bypass the governor; every decision must be recorded in the audit ledger.")
+    (:meaning "Governance actor that gates all transport decisions with approve, reject, hold, or request-approval outcomes."))
+
+  (class :nemt-transport-coordination/SupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:nemt-transport-coordination/DomainGovernedArtifact])
+    (:primary-key :nemt-transport-coordination/orderId)
+    (:required [:nemt-transport-coordination/orderId :nemt-transport-coordination/itemDescription :nemt-transport-coordination/quantity :nemt-transport-coordination/deliveryAddress :nemt-transport-coordination/orderedAt :nemt-transport-coordination/fulfilled])
+    (:invariant "The pipeline must follow the defined state graph; no transition may skip intermediate nodes.")
+    (:meaning "State machine orchestrating the intake → advise → govern → decide → commit | hold lifecycle."))
+
+  (class :nemt-transport-coordination/StaffShiftProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:nemt-transport-coordination/DomainGovernedArtifact])
+    (:primary-key :nemt-transport-coordination/shiftId)
+    (:required [:nemt-transport-coordination/shiftId :nemt-transport-coordination/staffRole :nemt-transport-coordination/shiftStart :nemt-transport-coordination/shiftEnd :nemt-transport-coordination/proposedBy :nemt-transport-coordination/approved :nemt-transport-coordination/vehicleId])
+    (:invariant "Entries are append-only and immutable; no entry may be modified or deleted after recording.")
+    (:meaning "Append-only store maintaining an immutable record of all coordination events."))
+
+  (class :nemt-transport-coordination/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:nemt-transport-coordination/DomainGovernedArtifact])
+    (:primary-key :nemt-transport-coordination/decisionId)
+    (:required [:nemt-transport-coordination/decisionId :nemt-transport-coordination/decisionOutcome :nemt-transport-coordination/rationale :nemt-transport-coordination/decidedAt :nemt-transport-coordination/governorActorId :nemt-transport-coordination/escalated :nemt-transport-coordination/proposalId])
+    (:invariant "Phase transitions must be monotonically forward; no phase may regress to a prior state.")
+    (:meaning "Tracks the current phase of a transport operation through the pipeline lifecycle."))
+
+  (class :nemt-transport-coordination/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:nemt-transport-coordination/DomainGovernedArtifact])
+    (:primary-key :nemt-transport-coordination/entryId)
+    (:required [:nemt-transport-coordination/entryId :nemt-transport-coordination/eventType :nemt-transport-coordination/payloadHash :nemt-transport-coordination/recordedAt :nemt-transport-coordination/actorId :nemt-transport-coordination/immutable :nemt-transport-coordination/decisionId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An append-only audit record capturing state transitions in the coordination pipeline."))
+
+  (relation :nemt-transport-coordination/proposalAssignedVehicle
+    (:from :nemt-transport-coordination/TransportProposal)
+    (:to :nemt-transport-coordination/VehicleUnit)
+    (:foreign-key :nemt-transport-coordination/proposalId))
+
+  (relation :nemt-transport-coordination/proposalGovernedDecision
+    (:from :nemt-transport-coordination/TransportProposal)
+    (:to :nemt-transport-coordination/GovernorDecision)
+    (:foreign-key :nemt-transport-coordination/proposalId))
+
+  (relation :nemt-transport-coordination/vehicleAssignedShift
+    (:from :nemt-transport-coordination/VehicleUnit)
+    (:to :nemt-transport-coordination/StaffShiftProposal)
+    (:foreign-key :nemt-transport-coordination/vehicleId))
+
+  (relation :nemt-transport-coordination/supplyLinkedProposal
+    (:from :nemt-transport-coordination/SupplyOrder)
+    (:to :nemt-transport-coordination/TransportProposal)
+    (:foreign-key :nemt-transport-coordination/orderId))
+
+  (relation :nemt-transport-coordination/decisionLedgerEntry
+    (:from :nemt-transport-coordination/GovernorDecision)
+    (:to :nemt-transport-coordination/AuditLedgerEntry)
+    (:foreign-key :nemt-transport-coordination/decisionId))
+
+  (action :nemt-transport-coordination/submit-transport-proposal
+    (:target :nemt-transport-coordination/TransportProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new non-emergency transport proposal for governor review."))
+
+  (action :nemt-transport-coordination/approve-governor-decision
+    (:target :nemt-transport-coordination/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a governor decision as approved and triggers commit to the audit ledger."))
+
+  (action :nemt-transport-coordination/assign-vehicle-to-proposal
+    (:target :nemt-transport-coordination/VehicleUnit)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Links an available vehicle unit to a transport proposal for dispatch."))
+
+  (action :nemt-transport-coordination/propose-staff-shift
+    (:target :nemt-transport-coordination/StaffShiftProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits a new staff shift proposal for governor approval."))
+
+  (action :nemt-transport-coordination/append-audit-entry
+    (:target :nemt-transport-coordination/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new immutable entry to the audit ledger recording a state transition."))
+
+)
