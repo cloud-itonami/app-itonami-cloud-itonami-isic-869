@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { VehicleUnit } from './VehicleUnit.js';
+import type { Isic869SchemeEntry } from './Isic869SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace StaffShiftProposal {
+export namespace Isic869Receipt {
   export type PropertyKeys =
-    | 'approved'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'proposedBy'
-    | 'shiftEnd'
-    | 'shiftId'
-    | 'shiftStart'
-    | 'staffRole'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'vehicleId';
+    | 'verifiedAt';
 
   export interface Links {
-    readonly vehicleAssignment: $SingleLinkAccessor<VehicleUnit>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic869SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Approved'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly approved: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,33 +70,39 @@ export namespace StaffShiftProposal {
     /**
      *   property status: active
      *
-     *   display name: 'ProposedBy'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly proposedBy: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShiftEnd'
+     *   display name: 'ReceiptId'
      */
-    readonly shiftEnd: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ShiftId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly shiftId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShiftStart'
+     *   display name: 'RootCid'
      */
-    readonly shiftStart: $PropType['timestamp'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StaffRole'
+     *   display name: 'SchemeEntryId'
      */
-    readonly staffRole: $PropType['string'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,41 +118,41 @@ export namespace StaffShiftProposal {
     /**
      *   property status: active
      *
-     *   display name: 'VehicleId'
+     *   display name: 'VerifiedAt'
      */
-    readonly vehicleId: $PropType['string'] | undefined;
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<StaffShiftProposal, StaffShiftProposal.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic869Receipt, Isic869Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof StaffShiftProposal.Props = keyof StaffShiftProposal.Props,
-  > = $Osdk.Instance<StaffShiftProposal, OPTIONS, K>;
+    K extends keyof Isic869Receipt.Props = keyof Isic869Receipt.Props,
+  > = $Osdk.Instance<Isic869Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof StaffShiftProposal.Props = keyof StaffShiftProposal.Props,
+    K extends keyof Isic869Receipt.Props = keyof Isic869Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface StaffShiftProposal extends $ObjectTypeDefinition {
+export interface Isic869Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'StaffShiftProposal';
-  primaryKeyApiName: 'shiftId';
+  apiName: 'Isic869Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: StaffShiftProposal.ObjectSet;
-    props: StaffShiftProposal.Props;
-    linksType: StaffShiftProposal.Links;
-    strictProps: StaffShiftProposal.StrictProps;
-    requiredProps: 'shiftId';
-    apiName: 'StaffShiftProposal';
-    description: 'A proposed staff shift assignment for transport coordination personnel.';
-    displayName: 'Staff Shift Proposal';
+    objectSet: Isic869Receipt.ObjectSet;
+    props: Isic869Receipt.Props;
+    linksType: Isic869Receipt.Links;
+    strictProps: Isic869Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic869Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-869.';
+    displayName: 'ISIC-869 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,24 +160,24 @@ export interface StaffShiftProposal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      vehicleAssignment: $ObjectMetadata.Link<VehicleUnit, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic869SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'shiftId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'Approved'
+       *   display name: 'CanonicalTargetId'
        */
-      approved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,33 +205,39 @@ export interface StaffShiftProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProposedBy'
+       *   display name: 'OntologyVerificationState'
        */
-      proposedBy: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShiftEnd'
+       *   display name: 'ReceiptId'
        */
-      shiftEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShiftId'
+       *   display name: 'RepositoryAnchorId'
        */
-      shiftId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShiftStart'
+       *   display name: 'RootCid'
        */
-      shiftStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StaffRole'
+       *   display name: 'SchemeEntryId'
        */
-      staffRole: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,25 +253,25 @@ export interface StaffShiftProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VehicleId'
+       *   display name: 'VerifiedAt'
        */
-      vehicleId: $PropertyDef<'string', 'nullable', 'single'>;
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.StaffShiftProposal';
+    rid: 'ri.Isic869Receipt';
     status: 'ACTIVE';
-    titleProperty: 'shiftId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const StaffShiftProposal = {
+export const Isic869Receipt = {
   type: 'object',
-  apiName: 'StaffShiftProposal',
+  apiName: 'Isic869Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'shiftId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.StaffShiftProposal',
+    rid: 'ri.Isic869Receipt',
   },
-} satisfies StaffShiftProposal & { internalDoNotUseMetadata: { rid: string } } as StaffShiftProposal;
+} satisfies Isic869Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic869Receipt;
